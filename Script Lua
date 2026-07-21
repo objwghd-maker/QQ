@@ -1,0 +1,151 @@
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+
+local url = "https://raw.githubusercontent.com/objwghd-maker/ScriptScriptScriptScript/refs/heads/main/file_00000000c7b0822f90f8882f316729ae.png"
+local filename = "HackerCircleAsset.png"
+
+local success, result = pcall(function()
+    if writefile and getcustomasset then
+        local req = (syn and syn.request) or (http and http.request) or request
+        if req then
+            local res = req({Url = url, Method = "GET"})
+            if res.Success then
+                writefile(filename, res.Body)
+                return getcustomasset(filename)
+            end
+        else
+            local body = game:HttpGet(url)
+            if body then
+                writefile(filename, body)
+                return getcustomasset(filename)
+            end
+        end
+    end
+    return nil
+end)
+
+if success and result then
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "DeltaHologramSequence"
+    ScreenGui.Parent = PlayerGui
+    ScreenGui.ResetOnSpawn = false
+
+    local TextFrame = Instance.new("Frame")
+    TextFrame.Size = UDim2.new(0, 200, 0, 50)
+    TextFrame.Position = UDim2.new(0.5, -100, 0.5, -25)
+    TextFrame.BackgroundTransparency = 1
+    TextFrame.Parent = ScreenGui
+
+    local LoadText = Instance.new("TextLabel")
+    LoadText.Size = UDim2.new(1, 0, 1, 0)
+    LoadText.BackgroundTransparency = 1
+    LoadText.TextColor3 = Color3.fromRGB(0, 255, 120)
+    LoadText.TextSize = 16
+    LoadText.Font = Enum.Font.Code
+    LoadText.Text = "LOADING 1%"
+    LoadText.Parent = TextFrame
+
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Size = UDim2.new(0, 150, 0, 150)
+    MainFrame.Position = UDim2.new(1.5, 0, 0.5, -75)
+    MainFrame.BackgroundTransparency = 1
+    MainFrame.Parent = ScreenGui
+
+    local ImageLabel = Instance.new("ImageLabel")
+    ImageLabel.Size = UDim2.new(1, 0, 1, 0)
+    ImageLabel.BackgroundTransparency = 1
+    ImageLabel.Image = result
+    ImageLabel.Rotation = 0
+    ImageLabel.ImageTransparency = 1
+    ImageLabel.Parent = MainFrame    local UICorner = Instance.new("UICorner")
+    UICorner.CornerRadius = UDim.new(1, 0)
+    UICorner.Parent = ImageLabel
+
+    local isRotating = true
+    local rotationSpeed = 120
+
+    local rotateConnection
+    rotateConnection = RunService.RenderStepped:Connect(function(dt)
+        if ImageLabel and isRotating then
+            ImageLabel.Rotation = ImageLabel.Rotation + (rotationSpeed * dt)
+        end
+    end)
+
+    local function runLoading(startVal, endVal, duration, onComplete)
+        local elapsed = 0
+        local connection
+        connection = RunService.RenderStepped:Connect(function(dt)
+            elapsed = elapsed + dt
+            local progress = math.clamp(elapsed / duration, 0, 1)
+            local currentVal = math.floor(startVal + (progress * (endVal - startVal)))
+            LoadText.Text = "LOADING " .. currentVal .. "%"
+
+            if progress >= 1 then
+                connection:Disconnect()
+                if onComplete then onComplete() end
+            end
+        end)
+    end
+
+    runLoading(1, 100, 0.8, function()
+        LoadText.Text = ""
+        TextFrame.Parent = MainFrame
+        LoadText.Position = UDim2.new(0, 0, 0.5, -15)
+        LoadText.Size = UDim2.new(1, 0, 0, 30)
+        
+        ImageLabel.ImageTransparency = 0
+
+        local tweenInfo1 = TweenInfo.new(1.5, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut)
+        local tweenOutLeft = TweenService:Create(MainFrame, tweenInfo1, {Position = UDim2.new(-0.5, -75, 0.5, -75)})
+        
+        local tweenInfo2 = TweenInfo.new(1.5, Enum.EasingStyle.Quart, Enum.EasingDirection.Out)
+        local tweenToCenter = TweenService:Create(MainFrame, tweenInfo2, {Position = UDim2.new(0.5, -75, 0.5, -75)})
+
+        tweenOutLeft:Play()
+        tweenOutLeft.Completed:Connect(function()
+            MainFrame.Position = UDim2.new(-0.5, -75, 0.5, -75)
+            task.wait(0.2)
+            
+            if rotateConnection then rotateConnection:Disconnect() end
+            ImageLabel.Rotation = 0
+            isRotating = false
+            
+            tweenToCenter:Play()
+            tweenToCenter.Completed:Connect(function()
+                runLoading(1, 100, 1.5, function()
+                    LoadText:Destroy()
+                    
+                    local redTweenInfo = TweenInfo.new(0.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 3, true)
+                    local flashRed = TweenService:Create(ImageLabel, redTweenInfo, {ImageColor3 = Color3.fromRGB(255, 30, 30)})
+                    flashRed:Play()
+                    
+                    flashRed.Completed:Connect(function()
+                        ImageLabel.ImageColor3 = Color3.fromRGB(255, 30, 30)
+                        
+                        local zoomTweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Expo, Enum.EasingDirection.In)
+                        local zoomScreen = TweenService:Create(MainFrame, zoomTweenInfo, {
+                            Size = UDim2.new(0, 2500, 0, 2500),
+                            Position = UDim2.new(0.5, -1250, 0.5, -1250)
+                        })
+                        local fadeOut = TweenService:Create(ImageLabel, zoomTweenInfo, {
+                            ImageTransparency = 1
+                        })
+                        
+                        zoomScreen:Play()
+                        fadeOut:Play()
+                        
+                        zoomScreen.Completed:Connect(function()
+                            ScreenGui:Destroy()
+                        end)
+                    end)
+                end)
+            end)
+        end)
+    end)
+else
+    warn("Delta Special Command Failed")
+end
+
