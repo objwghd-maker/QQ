@@ -32,11 +32,13 @@ if success and result then
     ScreenGui.Name = "DeltaHologramSequence"
     ScreenGui.Parent = PlayerGui
     ScreenGui.ResetOnSpawn = false
+    ScreenGui.IgnoreGuiInset = true
 
     local TextFrame = Instance.new("Frame")
     TextFrame.Size = UDim2.new(0, 200, 0, 50)
     TextFrame.Position = UDim2.new(0.5, -100, 0.5, -25)
     TextFrame.BackgroundTransparency = 1
+    TextFrame.ZIndex = 9999
     TextFrame.Parent = ScreenGui
 
     local LoadText = Instance.new("TextLabel")
@@ -46,12 +48,14 @@ if success and result then
     LoadText.TextSize = 16
     LoadText.Font = Enum.Font.Code
     LoadText.Text = "LOADING 1%"
+    LoadText.ZIndex = 9999
     LoadText.Parent = TextFrame
 
     local MainFrame = Instance.new("Frame")
     MainFrame.Size = UDim2.new(0, 150, 0, 150)
     MainFrame.Position = UDim2.new(1.5, 0, 0.5, -75)
     MainFrame.BackgroundTransparency = 1
+    MainFrame.ZIndex = 9999
     MainFrame.Parent = ScreenGui
 
     local ImageLabel = Instance.new("ImageLabel")
@@ -60,7 +64,9 @@ if success and result then
     ImageLabel.Image = result
     ImageLabel.Rotation = 0
     ImageLabel.ImageTransparency = 1
-    ImageLabel.Parent = MainFrame    local UICorner = Instance.new("UICorner")
+    ImageLabel.ZIndex = 9999
+    ImageLabel.Parent = MainFrame
+    local UICorner = Instance.new("UICorner")
     UICorner.CornerRadius = UDim.new(1, 0)
     UICorner.Parent = ImageLabel
 
@@ -125,10 +131,11 @@ if success and result then
                     flashRed.Completed:Connect(function()
                         ImageLabel.ImageColor3 = Color3.fromRGB(255, 30, 30)
                         
-                        local zoomTweenInfo = TweenInfo.new(0.4, Enum.EasingStyle.Expo, Enum.EasingDirection.In)
+                        -- ปรับระยะเวลาเป็น 2.0 วินาทีตามที่ต้องการ
+                        local zoomTweenInfo = TweenInfo.new(2.0, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
                         local zoomScreen = TweenService:Create(MainFrame, zoomTweenInfo, {
-                            Size = UDim2.new(0, 2500, 0, 2500),
-                            Position = UDim2.new(0.5, -1250, 0.5, -1250)
+                            Size = UDim2.new(0, 3500, 0, 3500),
+                            Position = UDim2.new(0.5, -1750, 0.5, -1750)
                         })
                         local fadeOut = TweenService:Create(ImageLabel, zoomTweenInfo, {
                             ImageTransparency = 1
